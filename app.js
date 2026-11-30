@@ -114,3 +114,17 @@ document.getElementById("themeToggle")?.addEventListener("click", () => {
   localStorage.setItem(THEME_KEY, next);
   applyTheme(next);
 });
+
+function exportVisibleToCsv() {
+  const rows = getFilteredItems();
+  const header = "ID,Nombre,Categoria,Cantidad,Estado";
+  const lines = rows.map((r) => `${r.id},"${r.name.replace(/"/g, '""')}",${r.category},${r.qty},${r.status}`);
+  const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "techstock_registros.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+document.getElementById("exportCsvBtn")?.addEventListener("click", exportVisibleToCsv);
