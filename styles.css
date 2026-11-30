@@ -208,3 +208,11 @@ body.dark {
     align-items: flex-start;
   }
 }
+
+.audit-list {
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
