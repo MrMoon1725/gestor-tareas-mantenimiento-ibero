@@ -21,12 +21,26 @@ function saveItems() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 }
 
+function getFilteredItems() {
+  const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+  const cat = document.getElementById("filterCategory")?.value || "Todas";
+  const st = document.getElementById("filterStatus")?.value || "Todos";
+
+  return items.filter((item) => {
+    const matchText = item.name.toLowerCase().includes(query);
+    const matchCat = cat === "Todas" || item.category === cat;
+    const matchStatus = st === "Todos" || item.status === st;
+    return matchText && matchCat && matchStatus;
+  });
+}
+
 function renderItems() {
   const tbody = document.getElementById("itemsBody");
   const totalCount = document.getElementById("totalCount");
-  totalCount.textContent = items.length;
+  const visible = getFilteredItems();
+  totalCount.textContent = `${visible.length} / ${items.length}`;
 
-  tbody.innerHTML = items
+  tbody.innerHTML = visible
     .map(
       (item) => `
       <tr>
@@ -55,17 +69,14 @@ document.getElementById("itemForm").addEventListener("submit", (event) => {
   const qty = Number(document.getElementById("itemQty").value);
   const status = document.getElementById("itemStatus").value;
 
-  items.push({
-    id: Date.now(),
-    name,
-    category,
-    qty,
-    status
-  });
-
+  items.push({ id: Date.now(), name, category, qty, status });
   saveItems();
   renderItems();
   event.target.reset();
+});
+
+["searchInput", "filterCategory", "filterStatus"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("input", renderItems);
 });
 
 renderItems();
