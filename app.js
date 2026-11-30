@@ -101,3 +101,16 @@ document.getElementById("itemForm").addEventListener("submit", (event) => {
 });
 
 renderItems();
+
+const THEME_KEY = "techstock_theme";
+function applyTheme(theme) {
+  document.body.classList.toggle("dark", theme === "dark");
+  const btn = document.getElementById("themeToggle");
+  if (btn) btn.textContent = theme === "dark" ? "Modo claro" : "Modo oscuro";
+}
+applyTheme(localStorage.getItem(THEME_KEY) || "light");
+document.getElementById("themeToggle")?.addEventListener("click", () => {
+  const next = document.body.classList.contains("dark") ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+});
