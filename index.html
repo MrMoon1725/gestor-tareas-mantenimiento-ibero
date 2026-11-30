@@ -57,7 +57,22 @@
         <div id="toolbarActions" class="toolbar-actions"></div>
       </div>
 
-      <div id="filterBar" class="filter-bar"></div>
+      <div id="filterBar" class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Buscar por nombre..." />
+        <select id="filterCategory">
+          <option value="Todas">Todas las categorías</option>
+          <option value="Hardware">Hardware</option>
+          <option value="Software">Software</option>
+          <option value="Soporte">Soporte</option>
+          <option value="Redes">Redes</option>
+        </select>
+        <select id="filterStatus">
+          <option value="Todos">Todos los estados</option>
+          <option value="Disponible">Disponible</option>
+          <option value="En proceso">En proceso</option>
+          <option value="Agotado">Agotado</option>
+        </select>
+      </div>
 
       <div class="table-wrap">
         <table>
