@@ -8,13 +8,35 @@ const DEFAULT_ITEMS = [
 
 let items = loadItems();
 
+const AUDIT_KEY = "techstock_audit_v1";
+
+function addAudit(action) {
+  const logs = JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]");
+  logs.unshift(`[${new Date().toLocaleTimeString()}] ${action}`);
+  localStorage.setItem(AUDIT_KEY, JSON.stringify(logs.slice(0, 8)));
+  renderAudit();
+}
+
+function renderAudit() {
+  const list = document.getElementById("auditList");
+  if (!list) return;
+  const logs = JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]");
+  list.innerHTML = logs.length ? logs.map((l) => `<li>${l}</li>`).join("") : "<li>Sin eventos registrados todavía.</li>";
+}
+
 function loadItems() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ITEMS));
+      return [...DEFAULT_ITEMS];
+    }
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [...DEFAULT_ITEMS];
+  } catch (err) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ITEMS));
     return [...DEFAULT_ITEMS];
   }
-  return JSON.parse(saved);
 }
 
 function saveItems() {
@@ -59,6 +81,7 @@ function renderItems() {
 function deleteItem(id) {
   items = items.filter((item) => item.id !== id);
   saveItems();
+  addAudit(`Registro eliminado (ID ${id})`);
   renderItems();
 }
 
@@ -93,6 +116,7 @@ document.getElementById("itemForm").addEventListener("submit", (event) => {
   saveItems();
   renderItems();
   event.target.reset();
+  addAudit(`Registro agregado: ${name}`);
   showFeedback("Registro guardado correctamente.", "ok");
 });
 
@@ -128,3 +152,5 @@ function exportVisibleToCsv() {
   URL.revokeObjectURL(url);
 }
 document.getElementById("exportCsvBtn")?.addEventListener("click", exportVisibleToCsv);
+
+renderAudit();
