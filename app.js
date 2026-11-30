@@ -62,6 +62,12 @@ function deleteItem(id) {
   renderItems();
 }
 
+function showFeedback(message, type) {
+  const box = document.getElementById("formFeedback");
+  box.textContent = message;
+  box.className = `feedback ${type}`;
+}
+
 document.getElementById("itemForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const name = document.getElementById("itemName").value.trim();
@@ -69,10 +75,25 @@ document.getElementById("itemForm").addEventListener("submit", (event) => {
   const qty = Number(document.getElementById("itemQty").value);
   const status = document.getElementById("itemStatus").value;
 
+  if (name.length < 3) {
+    showFeedback("El nombre debe tener al menos 3 caracteres.", "error");
+    return;
+  }
+  if (!Number.isInteger(qty) || qty < 0) {
+    showFeedback("La cantidad debe ser un número entero mayor o igual a 0.", "error");
+    return;
+  }
+  const duplicated = items.some((it) => it.name.toLowerCase() === name.toLowerCase());
+  if (duplicated) {
+    showFeedback("Ya existe un registro con ese nombre en el inventario.", "error");
+    return;
+  }
+
   items.push({ id: Date.now(), name, category, qty, status });
   saveItems();
   renderItems();
   event.target.reset();
+  showFeedback("Registro guardado correctamente.", "ok");
 });
 
 ["searchInput", "filterCategory", "filterStatus"].forEach((id) => {
