@@ -1,0 +1,22 @@
+# Dependencias y paquetes
+node_modules/
+jspm_packages/
+
+# Archivos de entorno y configuracion local
+.env
+.env.local
+.env.*.local
+
+# Logs y temporales
+*.log
+npm-debug.log*
+tmp/
+temp/
+dist/
+build/
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

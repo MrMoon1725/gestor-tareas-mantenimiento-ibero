@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechStock Mini — Gestor de Inventario y Tareas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>TechStock Mini</h1>
+      <p class="subtitle">Gestor de inventario y tareas operativas</p>
+    </div>
+    <div class="header-actions" id="headerActions"></div>
+  </header>
+
+  <main class="container">
+    <section class="card form-card">
+      <h2>Nuevo registro</h2>
+      <form id="itemForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="itemName">Nombre del ítem o tarea</label>
+            <input type="text" id="itemName" placeholder="Ej. Router Wi-Fi 6" required />
+          </div>
+          <div class="field">
+            <label for="itemCategory">Categoría</label>
+            <select id="itemCategory">
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Soporte">Soporte</option>
+              <option value="Redes">Redes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="itemQty">Cantidad</label>
+            <input type="number" id="itemQty" value="1" />
+          </div>
+          <div class="field">
+            <label for="itemStatus">Estado</label>
+            <select id="itemStatus">
+              <option value="Disponible">Disponible</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Agotado">Agotado</option>
+            </select>
+          </div>
+        </div>
+        <div id="formFeedback" class="feedback" aria-live="polite"></div>
+        <button type="submit" class="btn-primary">Agregar registro</button>
+      </form>
+    </section>
+
+    <section class="card list-card">
+      <div class="list-header">
+        <h2>Registros actuales (<span id="totalCount">0</span>)</h2>
+        <div id="toolbarActions" class="toolbar-actions"></div>
+      </div>
+
+      <div id="filterBar" class="filter-bar"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Cantidad</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="auditSection" class="card audit-card hidden">
+      <h2>Historial de auditoría</h2>
+      <ul id="auditList" class="audit-list"></ul>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>TechStock Mini • Proyecto de Mantenimiento de Software — Mateo Ernesto Pimienta Insuasty</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
