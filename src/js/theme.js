@@ -4,10 +4,8 @@
   const THEME_KEY = "techstock_theme_v2";
 
   function getSystemScheme() {
-    if (typeof window !== "undefined" && window.matchMedia) {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    return "light";
+    if (typeof window === "undefined" || !window.matchMedia) return "light";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
 
   function readStoredScheme() {
@@ -23,45 +21,44 @@
     return readStoredScheme() || getSystemScheme();
   }
 
+  function updateToggleButton(isDark) {
+    const btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    btn.textContent = isDark ? "Modo claro" : "Modo oscuro";
+    btn.setAttribute("aria-pressed", String(isDark));
+  }
+
   function applyScheme(scheme) {
     const meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) {
       meta.content = scheme || "light dark";
     }
-    const resolved = scheme === "dark" || scheme === "light" ? scheme : getSystemScheme();
-    document.body.classList.toggle("dark", resolved === "dark");
-
-    const btn = document.getElementById("themeToggle");
-    if (btn) {
-      btn.textContent = resolved === "dark" ? "Modo claro" : "Modo oscuro";
-      btn.setAttribute("aria-pressed", String(resolved === "dark"));
-    }
+    const resolved = scheme || getSystemScheme();
+    const isDark = resolved === "dark";
+    document.body.classList.toggle("dark", isDark);
+    updateToggleButton(isDark);
   }
 
   function toggleScheme() {
-    const current = getResolvedScheme();
-    const next = current === "dark" ? "light" : "dark";
-    const system = getSystemScheme();
-
+    const next = getResolvedScheme() === "dark" ? "light" : "dark";
+    const matchesSystem = next === getSystemScheme();
     try {
-      if (next === system) {
+      if (matchesSystem) {
         localStorage.removeItem(THEME_KEY);
-        applyScheme(null);
       } else {
         localStorage.setItem(THEME_KEY, next);
-        applyScheme(next);
       }
     } catch (_err) {
-      applyScheme(next);
+      // Ignora bloqueo de almacenamiento
     }
+    applyScheme(matchesSystem ? null : next);
   }
 
   function initTheme() {
     applyScheme(readStoredScheme());
     const btn = document.getElementById("themeToggle");
-    if (btn) {
-      btn.addEventListener("click", toggleScheme);
-    }
+    if (btn) btn.addEventListener("click", toggleScheme);
+
     window.addEventListener("storage", (event) => {
       if (event.key === THEME_KEY) {
         applyScheme(readStoredScheme());

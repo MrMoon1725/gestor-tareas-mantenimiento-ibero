@@ -42,7 +42,11 @@ function stripCommentsAndStrings(code) {
       } else if (ch === "/" && next === "*") {
         state = "block_comment";
         i += 2;
-      } else if (ch === "'" || ch === '"' || ch === "`") {
+      } else if (ch === "'" || ch === '"') {
+        state = ch;
+        out += " ";
+        i += 1;
+      } else if (ch === "`") {
         state = ch;
         out += " ";
         i += 1;
@@ -187,7 +191,7 @@ let testCount = 0;
 const testFile = path.join(repoDir, "tests", "reingenieria.test.js");
 if (fs.existsSync(testFile)) {
   const testRaw = fs.readFileSync(testFile, "utf8");
-  const matches = testRaw.match(/\brunTest\s*\(/g) || [];
+  const matches = testRaw.match(/(?<!function\s)\brunTest\s*\(/g) || [];
   testCount = matches.length;
 }
 

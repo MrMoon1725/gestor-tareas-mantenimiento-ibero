@@ -5,11 +5,25 @@
 
   let items = storage.loadItems();
 
+  function readValue(id, fallback) {
+    const el = document.getElementById(id);
+    return el ? el.value : fallback;
+  }
+
   function getFilterCriteria() {
     return {
-      query: document.getElementById("searchInput")?.value || "",
-      category: document.getElementById("filterCategory")?.value || "Todas",
-      status: document.getElementById("filterStatus")?.value || "Todos",
+      query: readValue("searchInput", ""),
+      category: readValue("filterCategory", "Todas"),
+      status: readValue("filterStatus", "Todos"),
+    };
+  }
+
+  function readFormInput() {
+    return {
+      name: readValue("itemName", ""),
+      category: readValue("itemCategory", "Hardware"),
+      qty: readValue("itemQty", ""),
+      status: readValue("itemStatus", "Disponible"),
     };
   }
 
@@ -22,14 +36,7 @@
     event.preventDefault();
     ui.clearAllInvalidFields();
 
-    const input = {
-      name: document.getElementById("itemName")?.value || "",
-      category: document.getElementById("itemCategory")?.value || "Hardware",
-      qty: document.getElementById("itemQty")?.value || "",
-      status: document.getElementById("itemStatus")?.value || "Disponible",
-    };
-
-    const result = validator.validateItemInput(input, items);
+    const result = validator.validateItemInput(readFormInput(), items);
     if (!result.ok) {
       ui.showFeedback(result.message, "error");
       ui.setFieldInvalid(result.field, true);
@@ -56,8 +63,9 @@
   }
 
   function handleInputReset(event) {
-    if (event.target.id === "itemName" || event.target.id === "itemQty") {
-      ui.setFieldInvalid(event.target.id, false);
+    const targetId = event.target.id;
+    if (targetId === "itemName" || targetId === "itemQty") {
+      ui.setFieldInvalid(targetId, false);
       ui.showFeedback("", "");
     }
   }
@@ -74,9 +82,7 @@
     }
 
     const tbody = document.getElementById("itemsBody");
-    if (tbody) {
-      tbody.addEventListener("click", handleTableClick);
-    }
+    if (tbody) tbody.addEventListener("click", handleTableClick);
 
     ["searchInput", "filterCategory", "filterStatus"].forEach((id) => {
       document.getElementById(id)?.addEventListener("input", refreshView);
@@ -85,8 +91,7 @@
     const exportBtn = document.getElementById("exportCsvBtn");
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
-        const visible = validator.filterItems(items, getFilterCriteria());
-        exportCsv.downloadCsv(visible, "techstock_registros.csv");
+        exportCsv.downloadCsv(validator.filterItems(items, getFilterCriteria()), "techstock_registros.csv");
       });
     }
   }

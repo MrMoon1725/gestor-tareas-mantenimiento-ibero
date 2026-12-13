@@ -10,15 +10,16 @@
     { id: 3, name: "Revisión de switch piso 2", category: "Redes", qty: 1, status: "En proceso" },
   ];
 
-  function safeClone(value) {
-    if (typeof structuredClone === "function") {
-      return structuredClone(value);
-    }
-    return JSON.parse(JSON.stringify(value));
+  function resolveStore(store) {
+    if (store) return store;
+    return typeof localStorage !== "undefined" ? localStorage : null;
   }
 
   function cloneDefaults() {
-    return safeClone(DEFAULT_ITEMS);
+    if (typeof structuredClone === "function") {
+      return structuredClone(DEFAULT_ITEMS);
+    }
+    return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
   }
 
   function parseStoredArray(raw) {
@@ -32,7 +33,7 @@
   }
 
   function saveItems(items, store) {
-    const target = store || (typeof localStorage !== "undefined" ? localStorage : null);
+    const target = resolveStore(store);
     if (!target) return;
     try {
       target.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -41,21 +42,25 @@
     }
   }
 
+  function readFromKey(target, key) {
+    try {
+      return parseStoredArray(target.getItem(key));
+    } catch (_err) {
+      return null;
+    }
+  }
+
   function loadItems(store) {
-    const target = store || (typeof localStorage !== "undefined" ? localStorage : null);
+    const target = resolveStore(store);
     if (!target) return cloneDefaults();
 
-    try {
-      const current = parseStoredArray(target.getItem(STORAGE_KEY));
-      if (current) return current;
+    const current = readFromKey(target, STORAGE_KEY);
+    if (current) return current;
 
-      const legacy = parseStoredArray(target.getItem(LEGACY_KEY));
-      if (legacy) {
-        saveItems(legacy, target);
-        return legacy;
-      }
-    } catch (_err) {
-      // Recupera datos base si el navegador bloquea o corrompe el acceso
+    const legacy = readFromKey(target, LEGACY_KEY);
+    if (legacy) {
+      saveItems(legacy, target);
+      return legacy;
     }
 
     const defaults = cloneDefaults();
