@@ -3,30 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechStock Mini — Gestor de Inventario y Tareas</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("techstock_theme_v2");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_e) {}
+  </script>
+  <title>TechStock Mini v2.0 — Gestor de Inventario y Tareas</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="app-header">
     <div>
-      <h1>TechStock Mini</h1>
-      <p class="subtitle">Gestor de inventario y tareas operativas</p>
+      <h1>TechStock Mini <span class="version-badge">v2.0</span></h1>
+      <p class="subtitle">Gestor de inventario y tareas operativas — Reingeniería modular</p>
     </div>
-    <div class="header-actions" id="headerActions"><button id="themeToggle" class="btn-secondary" type="button">Modo oscuro</button></div>
+    <div class="header-actions" id="headerActions">
+      <button id="themeToggle" class="btn-secondary" type="button" aria-pressed="false">Modo oscuro</button>
+    </div>
   </header>
 
   <main class="container">
     <section class="card form-card">
-      <h2>Nuevo registro</h2>
-      <form id="itemForm" novalidate>
+      <h2 id="formHeading">Nuevo registro</h2>
+      <form id="itemForm" aria-labelledby="formHeading" novalidate>
         <div class="form-grid">
           <div class="field">
             <label for="itemName">Nombre del ítem o tarea</label>
-            <input type="text" id="itemName" placeholder="Ej. Router Wi-Fi 6" required />
+            <input type="text" id="itemName" name="itemName" placeholder="Ej. Router Wi-Fi 6" autocomplete="off" minlength="3" required />
           </div>
           <div class="field">
             <label for="itemCategory">Categoría</label>
-            <select id="itemCategory">
+            <select id="itemCategory" name="itemCategory">
               <option value="Hardware">Hardware</option>
               <option value="Software">Software</option>
               <option value="Soporte">Soporte</option>
@@ -35,18 +46,18 @@
           </div>
           <div class="field">
             <label for="itemQty">Cantidad</label>
-            <input type="number" id="itemQty" value="1" />
+            <input type="number" id="itemQty" name="itemQty" value="1" min="0" step="1" required />
           </div>
           <div class="field">
             <label for="itemStatus">Estado</label>
-            <select id="itemStatus">
+            <select id="itemStatus" name="itemStatus">
               <option value="Disponible">Disponible</option>
               <option value="En proceso">En proceso</option>
               <option value="Agotado">Agotado</option>
             </select>
           </div>
         </div>
-        <div id="formFeedback" class="feedback" aria-live="polite"></div>
+        <div id="formFeedback" class="feedback" role="status" aria-live="polite"></div>
         <button type="submit" class="btn-primary">Agregar registro</button>
       </form>
     </section>
@@ -54,25 +65,38 @@
     <section class="card list-card">
       <div class="list-header">
         <h2>Registros actuales (<span id="totalCount">0</span>)</h2>
-        <div id="toolbarActions" class="toolbar-actions"><button id="exportCsvBtn" class="btn-secondary" type="button">Exportar CSV</button></div>
+        <div id="toolbarActions" class="toolbar-actions">
+          <button id="exportCsvBtn" class="btn-secondary" type="button">Exportar CSV</button>
+        </div>
       </div>
 
-      <div id="filterBar" class="filter-bar">
-        <input type="text" id="searchInput" placeholder="Buscar por nombre..." />
-        <select id="filterCategory">
-          <option value="Todas">Todas las categorías</option>
-          <option value="Hardware">Hardware</option>
-          <option value="Software">Software</option>
-          <option value="Soporte">Soporte</option>
-          <option value="Redes">Redes</option>
-        </select>
-        <select id="filterStatus">
-          <option value="Todos">Todos los estados</option>
-          <option value="Disponible">Disponible</option>
-          <option value="En proceso">En proceso</option>
-          <option value="Agotado">Agotado</option>
-        </select>
-      </div>
+      <search aria-label="Filtrar registros">
+        <div id="filterBar" class="filter-bar">
+          <div>
+            <label for="searchInput" class="visually-hidden">Buscar por nombre</label>
+            <input type="search" id="searchInput" name="searchInput" placeholder="Buscar por nombre..." autocomplete="off" />
+          </div>
+          <div>
+            <label for="filterCategory" class="visually-hidden">Filtrar por categoría</label>
+            <select id="filterCategory" name="filterCategory">
+              <option value="Todas">Todas las categorías</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Soporte">Soporte</option>
+              <option value="Redes">Redes</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterStatus" class="visually-hidden">Filtrar por estado</label>
+            <select id="filterStatus" name="filterStatus">
+              <option value="Todos">Todos los estados</option>
+              <option value="Disponible">Disponible</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Agotado">Agotado</option>
+            </select>
+          </div>
+        </div>
+      </search>
 
       <div class="table-wrap">
         <table>
@@ -97,9 +121,15 @@
   </main>
 
   <footer class="app-footer">
-    <small>TechStock Mini • Proyecto de Mantenimiento de Software — Mateo Ernesto Pimienta Insuasty</small>
+    <small>TechStock Mini v2.0 • Reingeniería de Software — Mateo Ernesto Pimienta Insuasty y Estevan Zankar</small>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="src/js/storage.js"></script>
+  <script src="src/js/validator.js"></script>
+  <script src="src/js/audit.js"></script>
+  <script src="src/js/export.js"></script>
+  <script src="src/js/theme.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script src="src/js/main.js"></script>
 </body>
 </html>
